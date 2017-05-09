@@ -24,5 +24,5 @@ The fishtest server:
 - [[Server setup on Ubuntu]]
 - [[Worker setup on Linux]]
 - [[Worker setup on Windows]]
-- [[Build cutechess-cli with Qt5 static]]
+- [[Build cutechess with Qt5 static]]
 
