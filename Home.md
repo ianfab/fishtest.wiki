@@ -20,7 +20,7 @@ The fishtest server:
 - updates and publishes the results of ongoing tests.
 - stops tests according some bounds and publishes the final tests results.
 
-### Setup ans configuration
+### Setup and configuration
 - [[Server setup on Ubuntu]]
 - [[Worker setup on Linux]]
 - [[Worker setup on Windows]]
