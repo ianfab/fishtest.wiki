@@ -21,8 +21,8 @@ The fishtest server:
 - stops tests according some bounds and publishes the final tests results.
 
 ### Setup ans configuration
-- [[Multi Variant Fishtest server on Ubuntu]]
-- [[Multi Variant Fishtest worker on Linux]]
-- [[Multi Variant Fishtest worker on Windows]]
+- [[Server setup on Ubuntu]]
+- [[Worker setup on Linux]]
+- [[Worker setup on Windows]]
 - [[Build cutechess-cli with Qt5 static]]
 
