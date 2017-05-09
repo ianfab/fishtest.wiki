@@ -3,7 +3,7 @@
 ### Windows Subsystem for Linux
 If you are an experienced Linux user and you have a supported Windows platform, you can run the worker:
 * enabling [Windows Subsystem for Linux](https://msdn.microsoft.com/en-us/commandline/wsl/install_guide), and
-* simply following the [Multi Variant Fishtest worker setup on Linux](worker-setup-linux-md).
+* simply following the [[Worker setup on Linux]].
 
 Astonishingly Stockfish got a 3-4% speedup when running as Linux application in WSL respect to when running as Windows application.
 
