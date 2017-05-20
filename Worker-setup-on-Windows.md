@@ -7,7 +7,7 @@ If you are an experienced Linux user and you have a supported Windows platform, 
 
 Astonishingly Stockfish got a 3-4% speedup when running as Linux application in WSL respect to when running as Windows application.
 
-If you are not a Linux user, please don't try that at home, and use the following instructions.
+If you are not a Linux user use the following instructions.
 
 ### Get username/password for Multi Variant Fishtest
 
