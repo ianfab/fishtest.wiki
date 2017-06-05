@@ -89,7 +89,7 @@ fi
 
 If default make command is not suitable for you, you can create a `custom_make.txt` file in *fishtest-master/worker* directory, containing a single line command that fishtest will run to compile the sources (you can also add the flag -j <n_jobs> to lower the compile time, use all the cores to speedup the building process). View below some examples:
 
- * 32 bit Windows:
+ * 32 bit:
 
    ``
     make profile-build ARCH=x86-32 COMP=gcc -j <n_jobs>
