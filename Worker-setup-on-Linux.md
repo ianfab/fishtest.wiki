@@ -13,7 +13,7 @@ Install the required packages:
 sudo apt update -y
 sudo apt install -y build-essential unzip
 ```
-Ubuntu 16.04 is not suggested, the Stockfish tuning branch triggers a gcc bug. As workaround write a custom_make.txt with  `make build (...)` instead of `make profile-build (...)` but this slow down a bit the worker.
+Note: the Stockfish tuning branch triggers a GCC 5 bug (the default GCC in Ubuntu 16.04). Follow the [instructions](#install-several-gcc-versions-on-ubuntu) below to install a different GCC alongside the default one.
 
 ### Setup fishtest
 
@@ -112,3 +112,35 @@ If default make command is not suitable for you, you can create a `custom_make.t
    ``
     make profile-build ARCH=x86-64-bmi2 COMP=gcc -j <n_jobs>
    ``
+
+### Install several GCC versions on Ubuntu
+
+Launch the following script to have several versions of GCC on Ubuntu: install the other GCC using the [Ubuntu Toolchain Uploads repository](https://launchpad.net/~ubuntu-toolchain-r/+archive/ubuntu/test?field.series_filter=xenial) and manage the different GCC using [`update-alternatives`](http://manpages.ubuntu.com/manpages/trusty/en/man8/update-alternatives.8.html).
+This works also for Windows Subsystem for Linux.
+
+```bash
+#!/bin/bash
+# launch this script using "sudo"
+
+# install the default building tools
+apt update -y && \
+apt install -y build-essential software-properties-common
+
+# add the repository ubuntu-toolchain-r/test
+apt update -y && \
+add-apt-repository -y ppa:ubuntu-toolchain-r/test && \
+apt update -y
+
+# install other GCC versions
+apt install -y gcc-5 g++-5
+apt install -y gcc-6 g++-6
+apt install -y gcc-7 g++-7
+
+# configure the alternatives for gcc and g++, setting a higher priority to a newer version (ymmv)
+update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-5 50 --slave /usr/bin/g++ g++ /usr/bin/g++-5
+update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-6 60 --slave /usr/bin/g++ g++ /usr/bin/g++-6
+update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-7 70 --slave /usr/bin/g++ g++ /usr/bin/g++-7
+
+# check or change the alternatives configuration
+update-alternatives --config gcc
+```
