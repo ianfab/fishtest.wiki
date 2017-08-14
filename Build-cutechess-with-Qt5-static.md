@@ -75,11 +75,12 @@ Write and start this script:
   make -j 4
   sudo make install
 
-  # build cutechess-cli
+  # build cutechess-cli and cutechess
   cd
   git clone https://github.com/cutechess/cutechess.git
   cd cutechess
   /opt/qt5-static/bin/qmake
   make -j 4
   strip projects/cli/cutechess-cli
+  strip projects/gui/cutechess
   ```
