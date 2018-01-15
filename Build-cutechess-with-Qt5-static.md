@@ -69,7 +69,7 @@ Write and start this script:
   # build Qt5 static
   git clone git://code.qt.io/qt/qt5.git
   cd qt5
-  git checkout 5.8
+  git checkout 5.10
   perl init-repository
   sudo mkdir /opt/qt5-static
   ./configure -static -release -opensource -confirm-license -nomake examples -nomake tests -prefix /opt/qt5-static -no-icu
