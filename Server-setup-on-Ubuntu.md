@@ -8,59 +8,40 @@ Instructions to install a development multi variant fishtest server, tested work
   ```bash
   #!/bin/bash
   # to setup a multi variant fishtest server on Ubuntu, simply run: 
-  # sudo bash setup-fishtest.sh
+  # sudo -H bash setup-fishtest.sh | tee setup-fishtest.sh.log
   #
   # to use fishtest open a browser and connect to:
-  # http://<ip-address>:6543
+  # http://<ip-address>
+  
+  # create user fishtest
+  useradd -m fishtest
+  usermod -aG sudo fishtest
   
   # install required packages
   apt update
-  apt install -y unzip zsh
-  apt install -y mongodb-server
+  apt install -y zsh git
+  
+  # install mongodb community edition
+  apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv 2930ADAE8CAF5059EE73BB4B58712A2291FA4AD5
+  echo "deb [ arch=amd64,arm64 ] https://repo.mongodb.org/apt/ubuntu xenial/mongodb-org/3.6 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-3.6.list
+  apt update
+  sudo apt install -y mongodb-org
+  
+  # install python
   apt install -y python python-dev python-pip python-numpy python-scipy python-zmq
   
-  pip install --upgrade pip
+  pip install --upgrade pip setuptools wheel
   pip install pyramid
   pip install waitress
   pip install boto
   pip install requests
   
-  # create user fishtest
-  useradd -m fishtest
-  
   # download and prepare fishtest
   sudo -i -u fishtest << EOF
-  wget https://github.com/ianfab/fishtest/archive/master.zip
-  unzip master.zip
-  mv fishtest-master fishtest
+  git clone https://github.com/ianfab/fishtest.git
   touch fishtest.secret
   EOF
   
-  # apply a patch to add some default users:
-  # "user00" (with password "user00"), as approver
-  # "user01" (with password "user01"), as normal user
-  
-  sudo -i -u fishtest patch -p0 << EOF
-  diff -Naur fishtest-master/fishtest/fishtest/__init__.py fishtest/fishtest/fishtest/__init__.py
-  --- fishtest-master/fishtest/fishtest/__init__.py	2016-01-03 18:42:35.000000000 +0100
-  +++ fishtest/fishtest/fishtest/__init__.py	2016-01-06 22:12:12.404453300 +0100
-  @@ -70,4 +70,14 @@
-     config.add_route('api_request_spsa', '/api/request_spsa')
-   
-     config.scan()
-  +  
-  +  # IMPORTANT: use this code only to initialize a development site
-  +  if not rundb.userdb.get_user('user00'):
-  +    # add user00 as approver
-  +    rundb.userdb.create_user('user00', 'user00', 'user00@user00.user00')     
-  +    rundb.userdb.add_user_group('user00', 'group:approvers')
-  +    #add user01 as normal user
-  +    rundb.userdb.create_user('user01', 'user01','user01@user01.user01')
-  +  ###
-  +  
-     return config.make_wsgi_app()
-  EOF
-       
   # setup fishtest
   cd /home/fishtest/fishtest/fishtest
   python setup.py develop
@@ -68,8 +49,8 @@ Instructions to install a development multi variant fishtest server, tested work
   # install fishtest as systemd service
   cat << EOF > /etc/systemd/system/fishtest.service
   [Unit]
-  Description=Fishtest Server: connect to port 6543
-  After=multi-user.target
+  Description=Multi Variant Fishtest Server: connect to port 6543
+  After=network.target mongodb.service
   
   [Service]
   Type=forking
@@ -80,15 +61,15 @@ Instructions to install a development multi variant fishtest server, tested work
   WorkingDirectory=/home/fishtest/fishtest/fishtest
   
   [Install]
-  WantedBy=graphical.target
+  WantedBy=multi-user.target
   EOF
-
+  
   # install also fishtest debug as systemd service
   cat << EOF > /etc/systemd/system/fishtest_dbg.service
   [Unit]
-  Description=Fishtest Server Debug: connect to port 6542
-  After=multi-user.target
-    
+  Description=Multi Variant Fishtest Server Debug: connect to port 6542
+  After=network.target mongodb.service
+  
   [Service]
   Type=simple
   ExecStart=/home/fishtest/fishtest/fishtest/start_dev.sh
@@ -96,32 +77,91 @@ Instructions to install a development multi variant fishtest server, tested work
   WorkingDirectory=/home/fishtest/fishtest/fishtest
   
   [Install]
-  WantedBy=graphical.target
+  WantedBy=multi-user.target
   EOF
-
+  
   # enable the autostart for fishtest.service
+  # check the log with: sudo journalctl -u fishtest.service
   systemctl daemon-reload
   systemctl enable fishtest.service
-
+  
   # start fishtest server
+  systemctl start mongod.service
   systemctl start fishtest.service
   
+  # add some default users:
+  # "user00" (with password "user00"), as approver
+  # "user01" (with password "user01"), as normal user
+  sudo -i -u fishtest python << EOF
+  import os, sys
+  sys.path.append(os.path.expanduser('~/fishtest/fishtest/fishtest'))
+  from rundb import RunDb
+  rdb = RunDb()
+  rdb.userdb.create_user('user00', 'user00', 'user00@user00.user00')
+  rdb.userdb.add_user_group('user00', 'group:approvers')
+  rdb.userdb.create_user('user01', 'user01','user01@user01.user01')
+  EOF
+  
+  # install e configure firewalld redirecting the port 80 to the port 6543
+  apt purge -y ufw
+  apt install -y firewalld
+  
+  systemctl start firewalld
+  firewall-cmd --permanent --zone=public --add-service=http
+  firewall-cmd --permanent --zone=public --add-port=6542/tcp
+  firewall-cmd --permanent --zone=public --add-forward-port=port=80:proto=tcp:toport=6543
+  firewall-cmd --reload
+  systemctl enable firewalld
+  firewall-cmd --list-all
+  
+  # write cron jobs
+  (crontab -l ; cat << EOF
+  # Restart server every six hours
+  20 */6 * * * systemctl restart fishtest.service
+  
+  EOF
+  ) | crontab -
+  
+  sudo -i -u fishtest << EOF
+  (crontab -l ; cat << EOF0
+  # Backup mongodb database every hour and upload to s3
+  # keep disabled on dev server
+  # 2 * * * * ~/fishtest/fishtest/utils/backup.sh
+  
+  # Remove clients that are not updating any more
+  */5 * * * * ~/fishtest/fishtest/utils/scavenge.py
+  
+  # Update the users table
+  */29 * * * * ~/fishtest/fishtest/utils/update_users.py
+  
+  EOF0
+  ) | crontab -
+  EOF
+  
+  # add some bash variables
+  sudo -i -u fishtest << EOF
+  cat << EOF0 >> .bashrc
+  export FISHTEST_IP=127.0.0.1
+  export AWS_ACCESS_KEY_ID=
+  export AWS_SECRET_ACCESS_KEY=
+  EOF0
+  EOF
 
   ```
 
 3. Run the setup script using sudo
 
   ```
-  sudo -H bash setup-fishtest.sh
+  sudo -H bash setup-fishtest.sh | tee setup-fishtest.sh.log
   ```
 
-4. Open a web browser using the ip_address of the fishtest server and the port 6543 (http://ip_address:6543/login) and create some tests with these users:
+4. Open a web browser using the ip_address of the fishtest server (http://ip_address/login) and create some tests with these users:
   * user00 (with password user00), to approve test
   * user01 (with password user01), to create test
 
-5. Connect a worker using the ip_address of the fishtest server and the port 6543, to have multiple workers make some copies of *worker* folder.
+5. Connect a worker using the ip_address of the fishtest server, to have multiple workers make some copies of *worker* folder.
   ```
-  python worker.py --host <ip_address> --port 6543 --concurrency <n_cores> <username> <password>
+  python worker.py --host <ip_address> --concurrency <n_cores> <username> <password>
   ```
 
 6. To debug the server with the Pyramid Debug Toolbar, login on Ubuntu, use the following commands to start/stop the `fishtest_dbg.service`, and open a browser using the port 6542 (http://ip_address:6542).
