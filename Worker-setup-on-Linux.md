@@ -60,7 +60,7 @@ bash mvfishtest.sh [<n_cores>]
 
 
 ### RHEL/CentOS
-The default version of GCC does not support C++11, you must install the developer toolset, which adds a newer version of GCC. Follow the instructions for your Linux distribution:
+If the default version of GCC should not support C++11, you must install the developer toolset, which adds a newer version of GCC. Follow the instructions for your Linux distribution:
 
 https://www.softwarecollections.org/en/scls/rhscl/devtoolset-6/
 
