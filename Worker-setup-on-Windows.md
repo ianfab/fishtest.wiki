@@ -53,15 +53,17 @@ Warning: MSYS2 might not work with Windows XP and Windows Server 2003.
 ### Launching the worker
 1. in *fishtest-master/worker* directory, create a text file named *fishtest.bat* and copy in it the text below (write the \<n_cores\> that you want dedicate to fishtest, and your fishtest's \<username\> and \<password\>)
   * 64 bit Windows:
-  ```
+  ```bat
   @echo off
   SET PATH=C:\msys64\mingw64\bin;C:\msys64\usr\bin;%PATH%
+  set CXXFLAGS=-march=native
   cmd /k C:\Python27\python.exe -i C:\fishtest-master\worker\worker.py --concurrency <n_cores> <username> <password>
   ```
   * 32 bit Windows:
-  ```
+  ```bat
   @echo off
   SET PATH=C:\msys32\mingw32\bin;C:\msys32\usr\bin;%PATH%
+  set CXXFLAGS=-march=native
   cmd /k C:\Python27\python.exe -i C:\fishtest-master\worker\worker.py --concurrency <n_cores> <username> <password>
   ```
 2. start the worker executing *fishtest.bat* (e.g double click on *fishtest.bat*)
