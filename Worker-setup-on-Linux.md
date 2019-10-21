@@ -1,13 +1,11 @@
 ## Multi Variant Fishtest: worker setup on Linux
 
 ### Get username/password for Multi Variant Fishtest
-
 Create an account on Multi Variant Fishtest choosing an username/password:
 
 http://35.161.250.236:6543/signup
 
 ### Debian/Ubuntu
-
 Install the required packages:
 ```
 sudo apt update -y
@@ -17,7 +15,6 @@ sudo apt install -y build-essential unzip
 Note: the Stockfish tuning branch triggers a GCC 5 bug (the default GCC in Ubuntu 16.04). Read the following paragraph [Install several GCC versions on Ubuntu](#install-several-gcc-versions-on-ubuntu) to install a different GCC alongside the default one.
 
 ### Setup fishtest
-
 It is recommended for security reasons to create a separate user for the fishtest worker since you are essentially running arbitrary code/instructions. This way testing multi variant stockfish can have no impact on your primary accounts and configuration.
 ```
 sudo useradd -m mvfishtest
@@ -29,9 +26,7 @@ sudo -i -u mvfishtest unzip master.zip
 ```
 
 ### Launching the worker
-
-Use this script to run the worker with the output in console: 
-
+Use this script to run the worker with the output in console:
 ```bash
 #!/bin/bash
 # usage: mvfishtest.sh  [<n_cores> <username> <password>]
@@ -57,7 +52,6 @@ Starting from the second execution simply run the script or without parameters o
 ```
 bash mvfishtest.sh [<n_cores>]
 ```
-
 
 ### RHEL/CentOS
 If the default version of GCC should not support C++11, you must install the developer toolset, which adds a newer version of GCC. Follow the instructions for your Linux distribution:
@@ -87,35 +81,25 @@ fi
 ```
 
 ### Override the default make command
-
-If default make command is not suitable for you, you can create a `custom_make.txt` file in *fishtest-master/worker* directory, containing a single line command that fishtest will run to compile the sources (you can also add the flag -j <n_jobs> to lower the compile time, use all the cores to speedup the building process). View below some examples:
-
- * 32 bit:
-
-   ``
-    CXXFLAGS="-march=native" make -j <n_jobs> profile-build ARCH=x86-32 COMP=gcc
-   ``
-
- * old CPU:
-
-   ``
-    CXXFLAGS="-march=native" make -j <n_jobs> profile-build ARCH=x86-64 COMP=gcc
-   ``
-
- * Sandy Bridge and Ivy Bridge CPU:
-
-   ``
-    CXXFLAGS="-march=native" make -j <n_jobs> profile-build ARCH=x86-64-modern COMP=gcc
-   ``
-
- * Haswell and later CPU:
-
-   ``
-    CXXFLAGS="-march=native" make -j <n_jobs> profile-build ARCH=x86-64-bmi2 COMP=gcc
-   ``
+If default make command is not suitable for you, you can create a `custom_make.txt` file in *fishtest-master/worker* directory, containing a single line command that fishtest will run to compile the sources (you can also add the flag `-j` or `-j <n_jobs>` to lower the compile time). View below some examples:
+* 32 bit:
+```
+CXXFLAGS="-march=native" make -j <n_jobs> profile-build ARCH=x86-32 COMP=gcc
+```
+* old CPU:
+```
+CXXFLAGS="-march=native" make -j profile-build ARCH=x86-64 COMP=gcc
+```
+* Sandy Bridge and Ivy Bridge CPU:
+```
+CXXFLAGS="-march=native" make -j profile-build ARCH=x86-64-modern COMP=gcc
+```
+* Haswell and later CPU:
+```
+CXXFLAGS="-march=native" make -j profile-build ARCH=x86-64-bmi2 COMP=gcc
+```
 
 ### Install several GCC versions on Ubuntu
-
 Launch the following script to have several versions of GCC on Ubuntu alongside the default one: install some GCC versions using the [Ubuntu Toolchain Uploads repository](https://launchpad.net/~ubuntu-toolchain-r/+archive/ubuntu/test?field.series_filter=xenial) and manage the different GCC versions using [`update-alternatives`](http://manpages.ubuntu.com/manpages/trusty/en/man8/update-alternatives.8.html).
 This works also for Windows Subsystem for Linux.
 
