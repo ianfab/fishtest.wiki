@@ -93,25 +93,25 @@ If default make command is not suitable for you, you can create a `custom_make.t
  * 32 bit:
 
    ``
-    make profile-build ARCH=x86-32 COMP=gcc -j <n_jobs>
+    CXXFLAGS="-march=native" make -j <n_jobs> profile-build ARCH=x86-32 COMP=gcc
    ``
 
  * old CPU:
 
    ``
-    make profile-build ARCH=x86-64 COMP=gcc -j <n_jobs>
+    CXXFLAGS="-march=native" make -j <n_jobs> profile-build ARCH=x86-64 COMP=gcc
    ``
 
  * Sandy Bridge and Ivy Bridge CPU:
 
    ``
-     make profile-build ARCH=x86-64-modern COMP=gcc -j <n_jobs>
+    CXXFLAGS="-march=native" make -j <n_jobs> profile-build ARCH=x86-64-modern COMP=gcc
    ``
 
  * Haswell and later CPU:
 
    ``
-    make profile-build ARCH=x86-64-bmi2 COMP=gcc -j <n_jobs>
+    CXXFLAGS="-march=native" make -j <n_jobs> profile-build ARCH=x86-64-bmi2 COMP=gcc
    ``
 
 ### Install several GCC versions on Ubuntu
