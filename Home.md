@@ -1,7 +1,7 @@
 ## Welcome to the Multi Variant Fishtest wiki!
 
-Multi Variant Fishtest, is a distributed tasks queue to test new ideas and improvements for multi variant chess engines through self playing.
-The main instance for [Multi Variant Stockfish](https://github.com/ddugovic/Stockfish) is:
+Multi Variant Fishtest, is a distributed task queue to test new ideas and improvements for chess variant engines through self play.
+The main instance used for [Fairy-Stockfish](https://github.com/ianfab/Fairy-Stockfish) and [multi-variant Stockfish](https://github.com/ddugovic/Stockfish) is:
 
 http://www.variantfishtest.org:6543/tests
 
