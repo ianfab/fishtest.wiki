@@ -113,3 +113,55 @@ strip projects/cli/cutechess-cli
 strip projects/gui/cutechess
 zip -j9 ../cutechess-cli-linux-$(getconf LONG_BIT)bit.zip COPYING projects/cli/cutechess-cli
 ```
+Use this script to test the linux `cutechess-cli` binaries with some major linux distributions:
+```
+#!/bin/bash
+# use lxc/lxd on Ubuntu 18.04 or later
+# sudo snap install lxd
+# sudo lxd init
+# accept all the defaults
+# copy cutechess-cli binaries in "32" and "64" folders
+
+_test_cute () {
+echo ${1} ${2}
+lxc launch ${1} c000
+lxc file push ${2}/cutechess-cli c000/root/cutechess-cli
+[[ -z ${3} ]] || lxc exec c000 -- bash -c "${3}"
+lxc exec c000 -- ldd cutechess-cli
+lxc exec c000 -- ./cutechess-cli --version
+lxc delete -f c000
+}
+
+_test_cute ubuntu:14.04 64
+_test_cute ubuntu:16.04 64
+_test_cute ubuntu:18.04 64
+_test_cute ubuntu:20.04 64
+
+_test_cute images:centos/6 64
+_test_cute images:centos/7 64
+_test_cute images:centos/8 64
+
+_test_cute images:archlinux 64
+
+_test_cute images:opensuse/15.1 64
+_test_cute images:opensuse/15.2 64
+
+# debian requires libglib2.0-dev
+cmd_str="apt update && apt install -y libglib2.0-dev"
+_test_cute images:debian/9 64 "${cmd_str}"
+_test_cute images:debian/10 64 "${cmd_str}"
+_test_cute images:debian/11 64 "${cmd_str}"
+
+# gentoo requires libglib2.0-dev
+cmd_str="emerge dev-libs/glib"
+_test_cute images:gentoo 64 "${cmd_str}"
+
+_test_cute images:fedora/31 64
+_test_cute images:fedora/32 64
+
+_test_cute ubuntu:14.04/i386 32
+_test_cute ubuntu:16.04/i386 32
+_test_cute ubuntu:18.04/i386 32
+
+_test_cute images:centos/7/i386 32
+```
