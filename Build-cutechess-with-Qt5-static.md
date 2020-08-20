@@ -1,4 +1,4 @@
-Multi Variant Fishtest needs an update version of [cutechess-cli](https://github.com/cutechess/cutechess), a command-line interface and a library for playing chess. To maximize the compatibility with the workers running fishtest, use these instructions to build cutechess-cli.exe static on Windows and cutechess-cli with Qt5 static on Linux. The building process requires some time.
+Multi Variant Fishtest needs an updated version of [cutechess-cli](https://github.com/cutechess/cutechess), a command-line interface and a library for playing chess. To maximize the compatibility with the workers running fishtest, use these instructions to build cutechess-cli.exe static on Windows and cutechess-cli with Qt5 static on Linux. The building process requires some time.
 
 ## Windows
 
