@@ -25,5 +25,6 @@ The fishtest server:
 - [[Server setup on Ubuntu]]
 - [[Worker setup on Linux]]
 - [[Worker setup on Windows]]
+- [[Running the worker in the Amazon AWS EC2 cloud]]
 - [[Build cutechess with Qt5 static]]
 
