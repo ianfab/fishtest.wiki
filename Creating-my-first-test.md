@@ -2,7 +2,7 @@
 
 1. Keep your final change as small and neat as possible: https://tirania.org/blog/archive/2010/Dec-31.html
 1. Even if a change passes the fishtest tests, it is not a guarantee that it will be merged. Patches that add significant complexity will need to show a big benefit to be considered.
-1. Never submit a test that is a bundle of multiple ideas. Submit each idea individually as its own test.
+1. Avoid submitting a test that is a bundle of multiple ideas. Submit each idea individually as its own test.
 1. Participate in the [discord](https://discord.gg/FYUGgmCFB4). This is the place to communicate with other developers.
 
 ## Requirements
@@ -152,9 +152,10 @@ If possible, use short variable names for the parameters to tune, as this decrea
 ### Standard tests
 
 1. Go to http://www.variantfishtest.org:6543/tests/run
+1. Select the variant you want to test.
 1. Fill in the "test branch" field with the name of your branch, e.g. `my_branch`. This *MUST* exactly match the actual name of the branch on github! (It will not be deduced from your test repo link.)
 1. Fill in the "test signature" field with the bench output of your patch, e.g. `4190940`. If you added a line containing "Bench: [the bench of the patch]" to the commit message, you don't need to insert this information.
-1. Do the same for "base branch" and "base signature". (The base branch is usually `master`)
+1. Do the same for "base branch" and "base signature". (The base branch is usually `master` or `largeboards`)
 1. Fill in the "test repo" field with the link to the *BASE* github repo of your fork of Stockfish, with no trailing slash, e.g. `https://github.com/yourname/Fairy-Stockfish`. This is *NOT* a link to the repo of the test branch itself. Your "test repo" will remain constant for all of your tests across all of your branches.
 1. Fill in the notes describing your change
 1. Please follow the testing methodology below, unless you have a good reason to do differently.
@@ -164,6 +165,8 @@ If possible, use short variable names for the parameters to tune, as this decrea
 
 ### SPSA tests
 1. Go to http://www.variantfishtest.org:6543/tests/run
+1. Select the variant for which you want to tune.
+1. Fill in test and base branch and signature. Note: For SPSA tests, the base branch and signature has to be the same as the test branch.
 1. Nodestime allows SF to use a budgeted node count management, removing noise introduced by inconsistent hardware speed. If the value you're tuning is not susceptible to change significantly the nps, change `Test options` to read `Hash=128 nodestime=600`. For search parameters, normal TC tuning is usually preferred.
 1. Choose the appropriate TC. A short TC is appropriate to get faster approximations or for checking the tune's correctness and parameters. A long TC (`60+0.6`) is best to get better scaling values. If using regular time control, set the appropriate TC and hash (`Hash=16` for `20+0.2`, `Hash=64` for `60+0.6`). If using nodestimes, set the time control to `160+1.6` to get the equivalent of `60+0.6` with normal TM. The nodestime games will usually finish long before the time is up.
 1. Paste the list that you copied into the `SPSA Parameters` list. This is comma separated data for `parameter, initial value, minimum, maximum, ck value, rk value` in that order. Here you can also make manual changes to min and max values for parameters. 
