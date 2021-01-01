@@ -76,6 +76,10 @@ echo "Done."
 1. Commit your changes locally with `git commit -am "My commit message"`
 1. Push your branch to Github: `git push origin my_branch`
 
+### Tests for large-board version
+
+If you want to test a change for a variant with board size >8x8, you should use the largeboards branch as your base branch instead of master. Make sure to base the branch of your patch on it, and also use it as the "base branch" during test submission. Also make sure that the bench you obtained is for the large-board version, since it differs from the standard (8x8) version of Fairy-Stockfish.
+
 ### Tuning with SPSA
 
 1. In terminal, browse to the Stockfish folder
