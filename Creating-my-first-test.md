@@ -188,7 +188,7 @@ Definitions:
 * *hippopotamus* = a patch which adds at least 10 lines of code. Please avoid them if possible, it is often better to make a minimal version of your idea.
 * *parameters tweak* = changing the value of some constants in the code. The generated machine code is the same complexity (aiming at the same number of processor instructions).
 * *simplification* = a way to make the code and the algorithms clearer. Most of the time, a necessary condition is that the number of lines in the source code of Stockfish goes down, or the number of processor instructions in the generated code goes down -- but this is by no means a sufficient condition, because it is of course unfortunately possible to lower the number of lines in the code while obfuscating it.
-* *bug* = a bug which has been discussed [in the fishcooking forum](https://groups.google.com/forum/#!forum/fishcooking) or as an issue in github and confirmed as such by the maintainers. Potential bug fix solutions shall be first discussed in the forum, then tested in the framework.
+* *bug* = a bug which has been discussed [on the discord server](https://discord.gg/FYUGgmCFB4) or as an issue in github and confirmed as such by the maintainers. Potential bug fix solutions shall be first discussed in the forum, then tested in the framework.
 * *STC* = Short time control (10+0.1)
 * *LTC* = Long time control (30+0.3)
 * *TC* = time control, should almost always be STC or LTC, but exceptionally (e.g. testing time management) can be 40/10 or 40/10+0.1 (40 moves in 10s or 10s + increment), or 10+0 (sudden death).
@@ -213,7 +213,7 @@ Among parameter tweaks a special sub-case is the so called **union patch** or **
 
 ### No-regression functional changing tests
 
-These must be used for all **functional changing** simplifications, even one-liners, to test if the removal of the code is detrimental to Stockfish strength. We try to reject an ELO loss and even a neutral patch can fail -- nevertheless, because the code under test is simpler/smaller than original, we don't require the stricter standard mode. These tests are also used for bug fixes and other special cases, but only after being discussed [in the discord server](https://discord.gg/FYUGgmCFB4) and approved in advance to avoid people testing with no-regression mode becoming their preferred toy, instead of using the stricter standard mode.
+These must be used for all **functional changing** simplifications, even one-liners, to test if the removal of the code is detrimental to Stockfish strength. We try to reject an ELO loss and even a neutral patch can fail -- nevertheless, because the code under test is simpler/smaller than original, we don't require the stricter standard mode. These tests are also used for bug fixes and other special cases, but only after being discussed [on the discord server](https://discord.gg/FYUGgmCFB4) and approved in advance to avoid people testing with no-regression mode becoming their preferred toy, instead of using the stricter standard mode.
 
 1. STC: SPRT[-10,5]
 1. LTC: SPRT[-10,5]
