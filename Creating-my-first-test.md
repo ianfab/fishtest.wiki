@@ -76,10 +76,6 @@ echo "Done."
 1. Commit your changes locally with `git commit -am "My commit message"`
 1. Push your branch to Github: `git push origin my_branch`
 
-### Tests for large-board version
-
-If you want to test a change for a variant with board size >8x8, you should use the largeboards branch as your base branch instead of master. Make sure to base the branch of your patch on it, and also use it as the "base branch" during test submission. Also make sure that the bench you obtained is for the large-board version, since it differs from the standard (8x8) version of Fairy-Stockfish.
-
 ### Tuning with SPSA
 
 1. In terminal, browse to the Stockfish folder
@@ -162,6 +158,10 @@ If possible, use short variable names for the parameters to tune, as this decrea
 1. Click run test.
 1. If your STC test passes, you can move on to a LTC test (see below for parameters).
 1. If your LTC test passes, congratulations!  Now, please create a pull request against the Fairy-Stockfish repository, so your changes can be code reviewed.  Please remember, even if a patch passes STC and LTC, it is not guaranteed to be committed.
+
+### Tests for large-board version
+
+If you want to test a change for a variant with board size >8x8, you should use the largeboards branch as your base branch instead of master. Make sure to base the branch of your patch on it, and also use it as the "base branch" during test submission. Also make sure that the bench you obtained is for the large-board version, since it differs from the standard (8x8) version of Fairy-Stockfish.
 
 ### SPSA tests
 1. Go to http://www.variantfishtest.org:6543/tests/run
