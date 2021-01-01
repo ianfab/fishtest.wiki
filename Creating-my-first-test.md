@@ -3,7 +3,7 @@
 1. Keep your final change as small and neat as possible: https://tirania.org/blog/archive/2010/Dec-31.html
 1. Even if a change passes the fishtest tests, it is not a guarantee that it will be merged. Patches that add significant complexity will need to show a big benefit to be considered.
 1. Avoid submitting a test that is a bundle of multiple ideas. Submit each idea individually as its own test.
-1. Participate in the [discord](https://discord.gg/FYUGgmCFB4). This is the place to communicate with other developers.
+1. Participate in the [discord server](https://discord.gg/FYUGgmCFB4). This is the place to communicate with other developers.
 
 ## Requirements
 
@@ -154,14 +154,14 @@ If possible, use short variable names for the parameters to tune, as this decrea
 1. Go to http://www.variantfishtest.org:6543/tests/run
 1. Select the variant you want to test.
 1. Fill in the "test branch" field with the name of your branch, e.g. `my_branch`. This *MUST* exactly match the actual name of the branch on github! (It will not be deduced from your test repo link.)
-1. Fill in the "test signature" field with the bench output of your patch, e.g. `4190940`. If you added a line containing "Bench: [the bench of the patch]" to the commit message, you don't need to insert this information.
+1. Fill in the "test signature" field with the bench output of your patch, e.g. `4190940`.
 1. Do the same for "base branch" and "base signature". (The base branch is usually `master` or `largeboards`)
 1. Fill in the "test repo" field with the link to the *BASE* github repo of your fork of Stockfish, with no trailing slash, e.g. `https://github.com/yourname/Fairy-Stockfish`. This is *NOT* a link to the repo of the test branch itself. Your "test repo" will remain constant for all of your tests across all of your branches.
 1. Fill in the notes describing your change
 1. Please follow the testing methodology below, unless you have a good reason to do differently.
 1. Click run test.
 1. If your STC test passes, you can move on to a LTC test (see below for parameters).
-1. If your LTC test passes, congratulations!  Now, please create a pull request against the official-stockfish repository, so your changes can be code reviewed.  Please remember, even if a patch passes STC and LTC, it is not guaranteed to be committed.
+1. If your LTC test passes, congratulations!  Now, please create a pull request against the Fairy-Stockfish repository, so your changes can be code reviewed.  Please remember, even if a patch passes STC and LTC, it is not guaranteed to be committed.
 
 ### SPSA tests
 1. Go to http://www.variantfishtest.org:6543/tests/run
@@ -213,7 +213,7 @@ Among parameter tweaks a special sub-case is the so called **union patch** or **
 
 ### No-regression functional changing tests
 
-These must be used for all **functional changing** simplifications, even one-liners, to test if the removal of the code is detrimental to Stockfish strength. We try to reject an ELO loss and even a neutral patch can fail -- nevertheless, because the code under test is simpler/smaller than original, we don't require the stricter standard mode. These tests are also used for bug fixes and other special cases, but only after being discussed [in the fishcooking forum](https://groups.google.com/forum/#!forum/fishcooking) and approved in advance to avoid people testing with no-regression mode becoming their preferred toy, instead of using the stricter standard mode.
+These must be used for all **functional changing** simplifications, even one-liners, to test if the removal of the code is detrimental to Stockfish strength. We try to reject an ELO loss and even a neutral patch can fail -- nevertheless, because the code under test is simpler/smaller than original, we don't require the stricter standard mode. These tests are also used for bug fixes and other special cases, but only after being discussed [in the discord server](https://discord.gg/FYUGgmCFB4) and approved in advance to avoid people testing with no-regression mode becoming their preferred toy, instead of using the stricter standard mode.
 
 1. STC: SPRT[-10,5]
 1. LTC: SPRT[-10,5]
@@ -224,7 +224,7 @@ If your patch is a non functional change, you might still need to run it through
 
 #### Small cleanups
 
-Usually there is an open PR to collect small cleanups. They are trivial, don't change the bench, and are generally non-controversial. This might be typos, variable names, dead code, and similar.
+You can just open a PR for small cleanups. They are trivial, don't change the bench, and are generally non-controversial. This might be typos, variable names, dead code, and similar.
 
 #### Code refactoring and non-functional simplifications
 
@@ -232,7 +232,7 @@ Code refactoring and non-functional simplifications are a very wide family of pa
 
 Anything not fitting the above small cleanup category should typically be tested on fishtest, unless the code is not really exercised on fishtest (e.g. syzygy) and doesn't change bench. This approach verifies code correctness (no crashes), and makes sure there are no unexpected side effects or slowdowns.
 
-* Regression tests will be SPRT[-10,5] for STC and SPRT [-10,5] for LTC or exceptionally other SPRT bounds according to maintainer judgement.
+* Regression tests will be SPRT[-10,5] for STC and SPRT[-10,5] for LTC or exceptionally other SPRT bounds according to maintainer judgement.
 * Rejects are always possible if the patch is worse than the original
 
 These kind of patches, although very important for long term code quality, are also the ones that can raise discussions because code style is subjective in large parts. So be prepared to accept a negative judgement by the maintainer: it is not easy for him, indeed it is a hard job for him to judge on these, so please do not take it personally or start an endless discussion in case your patch is rejected. Simply move on to your next Elo winning idea.
