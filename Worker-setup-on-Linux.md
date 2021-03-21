@@ -3,13 +3,13 @@
 ### Get username/password for Multi Variant Fishtest
 Create an account on Multi Variant Fishtest choosing an username/password:
 
-http://35.161.250.236:6543/signup
+http://www.variantfishtest.org:6543/signup
 
 ### Debian/Ubuntu
 Install the required packages:
 ```
-sudo apt update -y
-sudo apt install -y build-essential unzip
+sudo apt update
+sudo apt install -y build-essential python3 python3-venv git
 ```
 
 Note: the Stockfish tuning branch triggers a GCC 5 bug (the default GCC in Ubuntu 16.04). Read the following paragraph [Install several GCC versions on Ubuntu](#install-several-gcc-versions-on-ubuntu) to install a different GCC alongside the default one.
@@ -19,14 +19,15 @@ It is recommended for security reasons to create a separate user for the fishtes
 ```
 sudo useradd -m mvfishtest
 ```
-Download fishtest:
+Clone the fishtest code and setup a python3 virtual environment:
 ```
-sudo -i -u mvfishtest wget https://github.com/ianfab/fishtest/archive/master.zip
-sudo -i -u mvfishtest unzip master.zip
+sudo -i -u mvfishtest git clone --single-branch --branch master https://github.com/ianfab/fishtest.git
+sudo -i -u mvfishtest python3 -m venv fishtest/worker/env
+sudo -i -u mvfishtest fishtest/worker/env/bin/python3 -m pip install --upgrade pip setuptools wheel requests
 ```
 
 ### Launching the worker
-Use this script to run the worker with the output in console:
+Write this `mvfishtest.sh` script to run the worker with the output in console:
 ```bash
 #!/bin/bash
 # usage: mvfishtest.sh  [<n_cores> <username> <password>]
@@ -36,9 +37,9 @@ Use this script to run the worker with the output in console:
 # The three parameters are mandatory only for the first execution
 
 if [ $# -gt 0 ]; then
-  sudo -i -u mvfishtest python fishtest-master/worker/worker.py --concurrency $1 $2 $3
+  sudo -i -u mvfishtest fishtest/worker/env/bin/python3 fishtest/worker/worker.py --concurrency $1 $2 $3
 else
-  sudo -i -u mvfishtest python fishtest-master/worker/worker.py
+  sudo -i -u mvfishtest fishtest/worker/env/bin/python3 fishtest/worker/worker.py
 fi
 ```
 
@@ -70,12 +71,12 @@ Use this script to run the worker with the output in console:
 if [ $# -gt 0 ]; then
   sudo -i -u mvfishtest << EOF
 source scl_source enable devtoolset-6
-python fishtest-master/worker/worker.py --concurrency $1 "$2" "$3"
+python fishtest/worker/worker.py --concurrency $1 "$2" "$3"
 EOF
 else
   sudo -i -u mvfishtest << EOF
 source scl_source enable devtoolset-6
-python fishtest-master/worker/worker.py
+python fishtest/worker/worker.py
 EOF
 fi
 ```
