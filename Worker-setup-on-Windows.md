@@ -46,9 +46,15 @@ pacman -S make mingw-w64-x86_64-gcc mingw-w64-x86_64-python3
 1. in *fishtest-master/worker* directory, create a text file named *fishtest.cmd* withe the text below (write the \<n_cores\> that you want dedicate to fishtest, and your fishtest's \<username\> and \<password\>)
   ```cmd
   @echo off
-  SET PATH=C:\msys64\mingw64\bin;C:\msys64\usr\bin;%PATH%
+  set PATH=C:\msys64\mingw64\bin;C:\msys64\usr\bin;%PATH%
+  set VENV=C:\fishtest-master\worker\env
   set CXXFLAGS=-march=native
-  python3.exe -i C:\fishtest-master\worker\worker.py --concurrency <n_cores> <username> <password>
+
+  if not exist %VENV% (
+    python3.exe -m venv %VENV%
+    %VENV%\bin\python3.exe -m pip install --upgrade pip setuptools wheel requests
+  )
+  %VENV%\bin\python3.exe -i C:\fishtest-master\worker\worker.py --concurrency <n_cores> <username> <password>
   ```
 
 2. start the worker executing *fishtest.cmd* (e.g. double click on *fishtest.cmd*)
