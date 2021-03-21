@@ -48,7 +48,6 @@ pacman -S make mingw-w64-x86_64-gcc mingw-w64-x86_64-python3
   @echo off
   set PATH=C:\msys64\mingw64\bin;C:\msys64\usr\bin;%PATH%
   set VENV=C:\fishtest-master\worker\env
-  set CXXFLAGS=-march=native
 
   if not exist %VENV% (
     python3.exe -m venv %VENV%
