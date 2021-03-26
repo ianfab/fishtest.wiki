@@ -81,25 +81,6 @@ EOF
 fi
 ```
 
-### Override the default make command
-If default make command is not suitable for you, you can create a `custom_make.txt` file in *fishtest-master/worker* directory, containing a single line command that fishtest will run to compile the sources (you can also add the flag `-j` or `-j <n_jobs>` to lower the compile time). View below some examples:
-* 32 bit:
-```
-CXXFLAGS="-march=native" make -j <n_jobs> profile-build ARCH=x86-32 COMP=gcc
-```
-* old CPU:
-```
-CXXFLAGS="-march=native" make -j profile-build ARCH=x86-64 COMP=gcc
-```
-* Sandy Bridge and Ivy Bridge CPU:
-```
-CXXFLAGS="-march=native" make -j profile-build ARCH=x86-64-modern COMP=gcc
-```
-* Haswell and later CPU:
-```
-CXXFLAGS="-march=native" make -j profile-build ARCH=x86-64-bmi2 COMP=gcc
-```
-
 ### Install several GCC versions on Ubuntu
 Launch the following script to have several versions of GCC on Ubuntu alongside the default one: install some GCC versions using the [Ubuntu Toolchain Uploads repository](https://launchpad.net/~ubuntu-toolchain-r/+archive/ubuntu/test?field.series_filter=xenial) and manage the different GCC versions using [`update-alternatives`](http://manpages.ubuntu.com/manpages/trusty/en/man8/update-alternatives.8.html).
 This works also for Windows Subsystem for Linux.
