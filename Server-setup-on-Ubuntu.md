@@ -1,154 +1,303 @@
 ## Multi Variant Fishtest: server setup on Ubuntu
 
-Instructions to install a development multi variant fishtest server, tested working with Ubuntu from 15.10 to 17.10.
+Instructions to install a development multi variant fishtest server with Ubuntu 20.04
 
-1. Make a clean install of Ubuntu (virtual machine, cloud instance, lxd etc.)
-2. Login to Ubuntu and write this script *setup-fishtest.sh*
+1. Make a clean install of Ubuntu 20.04 (virtual machine, cloud instance, lxd etc.)
+2. Login to Ubuntu 20.04 and write this script *setup-fishtest.sh*
 
   ```bash
   #!/bin/bash
-  # to setup a multi variant fishtest server on Ubuntu, simply run: 
-  # sudo -H bash setup-fishtest.sh | tee setup-fishtest.sh.log
-  #
-  # to use fishtest open a browser and connect to:
-  # http://<ip-address>
-  
-  # create user fishtest
-  useradd -m fishtest
-  usermod -aG sudo fishtest
-  
-  # install required packages
-  apt update
-  apt install -y zsh git
-  
-  # install mongodb community edition
-  apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv 2930ADAE8CAF5059EE73BB4B58712A2291FA4AD5
-  echo "deb [ arch=amd64,arm64 ] https://repo.mongodb.org/apt/ubuntu xenial/mongodb-org/3.6 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-3.6.list
-  apt update
-  sudo apt install -y mongodb-org
-  
-  # install python
-  apt install -y python python-dev python-pip python-numpy python-scipy python-zmq
-  
-  pip install --upgrade pip setuptools wheel
-  pip install pyramid
-  pip install waitress
-  pip install boto
-  pip install requests
-  
-  # download and prepare fishtest
-  sudo -i -u fishtest << EOF
-  git clone https://github.com/ianfab/fishtest.git
-  touch fishtest.secret
-  EOF
-  
-  # setup fishtest
-  sudo -i -u fishtest << EOF
-  cd /home/fishtest/fishtest/fishtest
-  python setup.py develop --user
-  EOF
-  
-  # install fishtest as systemd service
-  cat << EOF > /etc/systemd/system/fishtest.service
-  [Unit]
-  Description=Multi Variant Fishtest Server: connect to port 6543
-  After=network.target mongodb.service
-  
-  [Service]
-  Type=forking
-  ExecStart=/home/fishtest/fishtest/fishtest/start.sh
-  Restart=on-failure
-  RestartSec=3
-  User=fishtest
-  WorkingDirectory=/home/fishtest/fishtest/fishtest
-  
-  [Install]
-  WantedBy=multi-user.target
-  EOF
-  
-  # install also fishtest debug as systemd service
-  cat << EOF > /etc/systemd/system/fishtest_dbg.service
-  [Unit]
-  Description=Multi Variant Fishtest Server Debug: connect to port 6542
-  After=network.target mongodb.service
-  
-  [Service]
-  Type=simple
-  ExecStart=/home/fishtest/fishtest/fishtest/start_dev.sh
-  User=fishtest
-  WorkingDirectory=/home/fishtest/fishtest/fishtest
-  
-  [Install]
-  WantedBy=multi-user.target
-  EOF
-  
-  # enable the autostart for fishtest.service
-  # check the log with: sudo journalctl -u fishtest.service
-  systemctl daemon-reload
-  systemctl enable fishtest.service
-  
-  # start fishtest server
-  systemctl start mongod.service
-  systemctl start fishtest.service
-  
-  # add some default users:
-  # "user00" (with password "user00"), as approver
-  # "user01" (with password "user01"), as normal user
-  sudo -i -u fishtest python << EOF
-  import os, sys
-  sys.path.append(os.path.expanduser('~/fishtest/fishtest/fishtest'))
-  from rundb import RunDb
-  rdb = RunDb()
-  rdb.userdb.create_user('user00', 'user00', 'user00@user00.user00')
-  rdb.userdb.add_user_group('user00', 'group:approvers')
-  rdb.userdb.create_user('user01', 'user01','user01@user01.user01')
-  EOF
-  
-  # install e configure firewalld redirecting the port 80 to the port 6543
-  apt purge -y ufw
-  apt install -y firewalld
-  
-  systemctl start firewalld
-  firewall-cmd --permanent --zone=public --add-service=http
-  firewall-cmd --permanent --zone=public --add-port=6542/tcp
-  firewall-cmd --permanent --zone=public --add-forward-port=port=80:proto=tcp:toport=6543
-  firewall-cmd --reload
-  systemctl enable firewalld
-  firewall-cmd --list-all
-  
-  # write cron jobs
-  (crontab -l ; cat << EOF
-  # Restart server every six hours
-  20 */6 * * * systemctl restart fishtest.service
-  
-  EOF
-  ) | crontab -
-  
-  sudo -i -u fishtest << EOF
-  (crontab -l ; cat << EOF0
-  # Backup mongodb database every hour and upload to s3
-  # keep disabled on dev server
-  # 2 * * * * ~/fishtest/fishtest/utils/backup.sh
-  
-  # Remove clients that are not updating any more
-  */5 * * * * ~/fishtest/fishtest/utils/scavenge.py
-  
-  # Update the users table
-  */29 * * * * ~/fishtest/fishtest/utils/update_users.py
-  
-  EOF0
-  ) | crontab -
-  EOF
-  
-  # add some bash variables
-  sudo -i -u fishtest << EOF
-  cat << EOF0 >> .bashrc
-  export FISHTEST_IP=127.0.0.1
-  export AWS_ACCESS_KEY_ID=
-  export AWS_SECRET_ACCESS_KEY=
-  EOF0
-  EOF
+# 210613
+# to setup a fishtest server on Ubuntu 20.04 (focal), simply run:
+# sudo bash setup_mvfishtest.sh 2>&1 | tee setup_mvfishtest.sh.log
+#
+# to use fishtest connect a browser to:
+# http://<ip_address> or http://<fully_qualified_domain_name>
 
+user_name='fishtest'
+user_pwd='<your_password>'
+server_name=$(hostname --all-ip-addresses)
+server_name="${server_name#"${server_name%%[![:space:]]*}"}"
+server_name="${server_name%"${server_name##*[![:space:]]}"}"
+# use a fully qualified domain names (http/https)
+# server_name='<fully_qualified_domain_name>'
+
+git_user_name='your_name'
+git_user_email='you@example.com'
+
+# create user for fishtest
+useradd -m -s /bin/bash ${user_name}
+echo ${user_name}:${user_pwd} | chpasswd
+usermod -aG sudo ${user_name}
+sudo -i -u ${user_name} << EOF
+mkdir .ssh
+chmod 700 .ssh
+touch .ssh/authorized_keys
+chmod 600 .ssh/authorized_keys
+EOF
+
+# get the user $HOME
+user_home=$(sudo -i -u ${user_name} << 'EOF'
+echo ${HOME}
+EOF
+)
+
+# add some bash variables
+sudo -i -u ${user_name} << 'EOF'
+cat << 'EOF0' >> .profile
+
+export FISHTEST_HOST=127.0.0.1
+export AWS_ACCESS_KEY_ID=
+export AWS_SECRET_ACCESS_KEY=
+export VENV="$HOME/fishtest/server/env"
+EOF0
+EOF
+
+# set secrets
+sudo -i -u ${user_name} << EOF
+echo '' > fishtest.secret
+echo '' > fishtest.captcha.secret
+echo '' > fishtest.upload
+
+cat << EOF0 > .netrc
+# GitHub authentication to raise API rate limit
+# create a <personal-access-token> https://github.com/settings/tokens
+#machine api.github.com
+#login <personal-access-token>
+#password x-oauth-basic
+EOF0
+chmod 600 .netrc
+EOF
+
+# install required packages
+apt update && apt full-upgrade -y && apt autoremove -y && apt clean
+apt purge -y apache2 apache2-data apache2-doc apache2-utils apache2-bin
+apt install -y ufw git bash-completion nginx mutt curl procps
+
+# configure ufw
+ufw allow ssh
+ufw allow http
+ufw allow https
+ufw allow 6542
+ufw --force enable
+ufw status verbose
+
+# configure nginx
+cat << EOF > /etc/nginx/sites-available/fishtest.conf
+
+upstream backend_all {
+    server 127.0.0.1:6543;
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+
+    server_name ${server_name};
+
+    location ~ ^/(css|html|img|js|favicon.ico|robots.txt) {
+        root        ${user_home}/fishtest/server/fishtest/static;
+        expires     1y;
+        add_header  Cache-Control public;
+        access_log  off;
+    }
+
+    location / {
+        proxy_pass http://backend_all;
+
+        proxy_set_header X-Forwarded-Proto  \$scheme;
+        proxy_set_header X-Forwarded-For    \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Host   \$host:\$server_port;
+        proxy_set_header X-Forwarded-Port   \$server_port;
+
+        client_max_body_size        100m;
+        client_body_buffer_size     128k;
+        proxy_connect_timeout       60s;
+        proxy_send_timeout          90s;
+        proxy_read_timeout          90s;
+        proxy_buffering             off;
+        proxy_temp_file_write_size  64k;
+        proxy_redirect              off;
+    }
+}
+EOF
+
+unlink /etc/nginx/sites-enabled/default
+ln -sf /etc/nginx/sites-available/fishtest.conf /etc/nginx/sites-enabled/fishtest.conf
+systemctl enable nginx.service
+systemctl restart nginx.service
+
+# setup pyenv and install the latest python version
+# https://github.com/pyenv/pyenv
+apt update
+apt install -y make build-essential libssl-dev zlib1g-dev libbz2-dev libreadline-dev libsqlite3-dev wget curl llvm libncurses5-dev xz-utils tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev
+
+sudo -i -u ${user_name} << 'EOF'
+cp .profile .profile.bkp
+sed -i 's/^#umask 022/#umask 022:\n\n# pyenv: keep before sourcing .bashrc\nexport PYENV_ROOT="$HOME\/.pyenv"\nexport PATH="$PYENV_ROOT\/bin:$PATH"\neval "$(pyenv init --path)"/' .profile
+
+cat << 'EOF0' >> .bashrc
+
+# pyenv: keep at the end of the file
+if command -v pyenv &>/dev/null; then
+  eval "$(pyenv init -)"
+fi
+EOF0
+EOF
+
+sudo -i -u ${user_name} << 'EOF'
+python_ver="3.8.10"
+git clone https://github.com/pyenv/pyenv.git "${PYENV_ROOT}"
+#CONFIGURE_OPTS=--enable-optimizations pyenv install ${python_ver}
+pyenv install ${python_ver}
+pyenv global ${python_ver}
+EOF
+
+# install mongodb community edition for Ubuntu 20.04 (focal), change for other releases
+wget -qO - https://www.mongodb.org/static/pgp/server-4.4.asc | sudo apt-key add -
+echo "deb [ arch=amd64,arm64 ] https://repo.mongodb.org/apt/ubuntu focal/mongodb-org/4.4 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-4.4.list
+apt update
+apt install -y mongodb-org
+
+# set the cache size in /etc/mongod.conf
+#  wiredTiger:
+#    engineConfig:
+#      cacheSizeGB: 1.75
+cp /etc/mongod.conf mongod.conf.bkp
+sed -i 's/^#  wiredTiger:/  wiredTiger:\n    engineConfig:\n      cacheSizeGB: 1.75/' /etc/mongod.conf
+
+# setup logrotate for mongodb
+sed -i '/^  logAppend: true/a\  logRotate: reopen' /etc/mongod.conf
+
+cat << 'EOF' > /etc/logrotate.d/mongod
+/var/log/mongodb/mongod.log
+{
+    daily
+    missingok
+    rotate 14
+    compress
+    delaycompress
+    notifempty
+    create 0600 mongodb mongodb
+    sharedscripts
+    postrotate
+        /bin/kill -SIGUSR1 $(pgrep mongod 2>/dev/null) 2>/dev/null || true
+    endscript
+}
+EOF
+
+# download fishtest
+sudo -i -u ${user_name} << EOF
+git clone --single-branch --branch master https://github.com/ianfab/fishtest.git
+cd fishtest
+git config user.email "${git_user_email}"
+git config user.name "${git_user_name}"
+git remote add new-upstream https://github.com/ppigazzini/fishtest
+git pull --no-edit new-upstream server_python3
+EOF
+
+# setup fishtest
+sudo -i -u ${user_name} << 'EOF'
+python3 -m venv ${VENV}
+${VENV}/bin/python3 -m pip install --upgrade pip setuptools wheel
+cd ${HOME}/fishtest/server
+${VENV}/bin/python3 -m pip install -e .
+EOF
+
+# install fishtest as systemd service
+cat << EOF > /etc/systemd/system/fishtest.service
+[Unit]
+Description=Fishtest Server
+After=network.target mongod.service
+
+[Service]
+Type=simple
+ExecStart=${user_home}/fishtest/server/env/bin/pserve production.ini
+Restart=on-failure
+RestartSec=3
+User=${user_name}
+WorkingDirectory=${user_home}/fishtest/server
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+# install also fishtest debug as systemd service
+cat << EOF > /etc/systemd/system/fishtest_dbg.service
+[Unit]
+Description=Fishtest Server Debug port 6542
+After=network.target mongod.service
+
+[Service]
+Type=simple
+ExecStart=${user_home}/fishtest/server/env/bin/pserve development.ini --reload
+User=${user_name}
+WorkingDirectory=${user_home}/fishtest/server
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+# enable the autostart for mongod.service and fishtest.service
+# check the log with: sudo journalctl -u fishtest.service
+systemctl daemon-reload
+systemctl enable mongod.service
+systemctl enable fishtest.service
+
+# start fishtest server
+systemctl start mongod.service
+systemctl start fishtest.service
+
+# add mongodb indexes
+#sudo -i -u ${user_name} << 'EOF'
+#${VENV}/bin/python3 ${HOME}/fishtest/server/utils/create_indexes.py actions flag_cache pgns runs users
+#EOF
+
+# add some default users:
+# "user00" (with password "user00"), as approver
+# "user01" (with password "user01"), as normal user
+sudo -i -u ${user_name} << 'EOF'
+${VENV}/bin/python3 << EOF0
+from fishtest.rundb import RunDb
+rdb = RunDb()
+rdb.userdb.create_user('user00', 'user00', 'user00@user00.user00')
+rdb.userdb.add_user_group('user00', 'group:approvers')
+user = rdb.userdb.get_user('user00')
+user['machine_limit'] = 100
+rdb.userdb.save_user(user)
+rdb.userdb.create_user('user01', 'user01', 'user01@user01.user01')
+user = rdb.userdb.get_user('user01')
+user['machine_limit'] = 100
+rdb.userdb.save_user(user)
+EOF0
+EOF
+
+sudo -i -u ${user_name} << 'EOF'
+(crontab -l; cat << EOF0
+VENV=${HOME}/fishtest/server/env
+UPATH=${HOME}/fishtest/server/utils
+
+# Backup mongodb database and upload to s3
+# keep disabled on dev server
+# 3 */6 * * * /usr/bin/cpulimit -l 50 -f -m -- sh \${UPATH}/backup.sh
+
+# Remove clients that are not updating any more
+*/5 * * * * \${VENV}/bin/python3 \${UPATH}/scavenge.py
+
+# Update the users table
+*/29 * * * * \${VENV}/bin/python3 \${UPATH}/update_users.py
+
+# Clean up old mail (more than 9 days old)
+#33 5 * * * screen -D -m mutt -e 'push D~d>9d<enter>qy<enter>'
+
+EOF0
+) | crontab -
+EOF
+
+cat << EOF
+connect a browser to:
+http://${server_name}
+EOF
   ```
 
 3. Run the setup script using sudo
@@ -163,7 +312,7 @@ Instructions to install a development multi variant fishtest server, tested work
 
 5. Connect a worker using the ip_address of the fishtest server, to have multiple workers make some copies of *worker* folder.
   ```
-  python worker.py --host <ip_address> --concurrency <n_cores> <username> <password>
+  python worker.py <username> <password> --host <ip_address> --port 80 --concurrency <n_cores>
   ```
 
 6. To debug the server with the Pyramid Debug Toolbar, login on Ubuntu, use the following commands to start/stop the `fishtest_dbg.service`, and open a browser using the port 6542 (http://ip_address:6542).
