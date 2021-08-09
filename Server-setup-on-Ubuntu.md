@@ -146,7 +146,7 @@ EOF0
 EOF
 
 sudo -i -u ${user_name} << 'EOF'
-python_ver="3.8.10"
+python_ver="3.8.11"
 git clone https://github.com/pyenv/pyenv.git "${PYENV_ROOT}"
 #CONFIGURE_OPTS=--enable-optimizations pyenv install ${python_ver}
 pyenv install ${python_ver}
@@ -192,8 +192,6 @@ git clone --single-branch --branch master https://github.com/ianfab/fishtest.git
 cd fishtest
 git config user.email "${git_user_email}"
 git config user.name "${git_user_name}"
-git remote add new-upstream https://github.com/ppigazzini/fishtest
-git pull --no-edit new-upstream server_python3
 EOF
 
 # setup fishtest
